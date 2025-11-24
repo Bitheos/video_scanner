@@ -1,0 +1,99 @@
+# Mac Video Security Scanner
+
+Un escáner de seguridad en Python optimizado para macOS (`Mach-O`) diseñado para detectar amenazas ocultas en metadatos y datos binarios de archivos de video y audio. Ayuda a prevenir la ejecución de código malicioso incrustado que podría activarse al interactuar con el archivo.
+
+
+
+---
+
+## 💻 Características Principales
+
+* **Detección de Metadatos Maliciosos:** Escaneo profundo de metadatos (usando ExifTool) para buscar comandos de ejecución, scripts y patrones de ataque comunes (`osascript`, `bash -c`, `launchctl`, `eval`, etc.).
+* **Análisis Binario:** Identifica firmas de ejecutables (`Mach-O`, `ELF`, `MZ`) y código sospechoso incrustado en las cabeceras y pies de página de los archivos.
+* **Verificaciones Específicas de macOS:** Inspecciona el tipo MIME real, permisos de ejecución y **atributos extendidos (`xattr`)** que son utilizados a menudo por malware en el ecosistema de Apple.
+* **Limpieza Segura:** Utiliza `ffmpeg` para recomprimir el video, eliminar completamente los metadatos peligrosos y, además, elimina los atributos extendidos de macOS del archivo limpio.
+* **Gestión de Dependencias:** Incluye una verificación automática de las herramientas externas necesarias.
+
+---
+
+## 🛠️ Requisitos
+
+Este script requiere que tengas instalados los siguientes programas externos:
+
+1.  **Python 3.x**
+2.  **FFmpeg**
+3.  **ExifTool**
+4.  **xattr** (Generalmente preinstalado en macOS)
+5.  **file** (Generalmente preinstalado en macOS)
+
+### 📦 Instalación de Dependencias (macOS)
+
+La forma más sencilla de instalar las dependencias (`ffmpeg` y `exiftool`) es usando [Homebrew](https://brew.sh/):
+
+```bash
+/bin/bash -c "$(curl -fsSL [https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh](https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh))"
+brew install ffmpeg exiftool
+```
+
+---
+## 💡 Uso
+
+Ejecución del Script
+Guarda el código como mac_scanner.py.
+
+Ejecútalo desde tu terminal:
+
+```bash
+
+python mac_scanner.py
+
+```
+
+El script te pedirá la ruta del archivo de video o audio a escanear.
+
+---
+
+## Ejemplo de Flujo
+El programa seguirá estos pasos:
+
+1. Verificar dependencias.
+
+2. Solicitar la ruta del archivo.
+
+3. Ejecutar el full_scan que incluye:
+
+    * Escaneo de Metadatos.
+
+    * Análisis Binario/Hexadecimal.
+
+    * Verificaciones de Atributos y Permisos de macOS.
+
+4. Mostrar un informe detallado.
+
+5. Si se encuentran amenazas, ofrecerá la opción de limpiar el archivo usando la función clean_video_file(), creando una versión segura del mismo.
+
+---
+
+## Limpieza de Archivos
+Si decides limpiar un archivo, se creará un nuevo archivo con el sufijo _secured (ejemplo: video.mp4 -> video_secured.mp4). Este proceso:
+
+* Elimina Metadatos: Usa ffmpeg -map_metadata -1.
+
+* Recompresión: Vuelve a codificar los streams de video y audio para asegurar que no quede código malicioso incrustado en las secciones de datos.
+
+* Limpia Atributos Extendidos: Ejecuta xattr -c en el archivo seguro.
+
+---
+
+## ⚠️ Advertencia de Seguridad
+Este escáner es una herramienta de defensa profunda, pero no sustituye a un antivirus completo. La mejor práctica es siempre evitar ejecutar archivos de video sospechosos y solo obtener contenido de fuentes confiables. Siempre usa el comando Quick Look (presiona Espacio en el Finder) para una previsualización de bajo riesgo en macOS.
+
+---
+
+## 🤝 Contribuciones
+Si encuentras patrones de ataque específicos de macOS que deban agregarse a la lista suspicious_keywords, ¡no dudes en abrir un Issue o enviar un Pull Request!
+
+---
+
+## 📄 Licencia
+Este proyecto está bajo la licencia MIT.
